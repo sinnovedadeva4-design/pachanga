@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050A18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pachanga">
+<title>Pachanga del Domingo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚽%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow:wght@400;500;600;700&family=Doto:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* ============ Pachanga del Domingo · Estadio de noche ============ */
+:root{
+  --night:#050A18; --night2:#0A1230; --panel:rgba(14,22,52,.78); --panel2:#111B3E;
+  --line:rgba(160,180,255,.13); --txt:#EEF2FF; --mut:#8F9BC0;
+  --led:#FFB21A; --ledglow:rgba(255,178,26,.55); --flood:#FFF4D6;
+  --pa:#FF6A13; --pb:#3B82F6; --up:#34D399; --down:#F87171;
+  --disp:'Big Shoulders Display',Impact,sans-serif; --body:'Barlow',system-ui,sans-serif; --dot:'Doto','Courier New',monospace;
+  --r-lg:18px; --r-md:12px; --r-sm:8px;
+}
+*{box-sizing:border-box}
+html{background:var(--night)}
+body{margin:0;min-height:100vh;color:var(--txt);font:16px/1.45 var(--body);
+  background:radial-gradient(120% 60% at 50% -10%,#16245A 0%,var(--night2) 35%,var(--night) 70%) fixed;
+  padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--led)}
+:focus-visible{outline:2px solid var(--led);outline-offset:3px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.boot{display:grid;place-items:center;min-height:70vh;font-family:var(--dot);font-weight:900;color:var(--led);text-shadow:0 0 12px var(--ledglow);font-size:20px}
+
+/* ---- cielo: torres de focos y haces de luz ---- */
+.sky{position:fixed;inset:0 0 auto 0;height:100vh;pointer-events:none;z-index:0;overflow:hidden}
+.tower{position:absolute;top:18px;display:grid;grid-template-columns:repeat(3,12px);gap:5px;padding:7px;border-radius:6px;background:#0B1022;box-shadow:0 0 0 1px rgba(255,255,255,.05)}
+.tower.l{left:4%;transform:rotate(-8deg)} .tower.r{right:4%;transform:rotate(8deg)}
+.tower i{width:12px;height:12px;border-radius:50%;background:var(--flood);box-shadow:0 0 10px 3px rgba(255,244,214,.85),0 0 40px 10px rgba(255,244,214,.25)}
+.beam{position:absolute;top:30px;width:70vw;height:120vh;filter:blur(18px);opacity:.16;
+  background:linear-gradient(180deg,rgba(255,244,214,.95),rgba(255,244,214,0) 75%)}
+.beam.l{left:2%;transform-origin:top left;transform:rotate(-24deg);clip-path:polygon(0 0,9% 0,100% 100%,30% 100%)}
+.beam.r{right:2%;transform-origin:top right;transform:rotate(24deg);clip-path:polygon(91% 0,100% 0,70% 100%,0 100%)}
+@media (prefers-reduced-motion:no-preference){
+  .beam{animation:lightsOn 1.4s ease-out both}
+  .tower i{animation:bulb 1.2s steps(2) both}
+  .tower i:nth-child(2n){animation-delay:.15s}.tower i:nth-child(3n){animation-delay:.3s}
+}
+@keyframes lightsOn{0%,30%{opacity:0}40%{opacity:.22}48%{opacity:.04}60%,100%{opacity:.16}}
+@keyframes bulb{from{opacity:.15;box-shadow:none}}
+#root{position:relative;z-index:1}
+
+/* ---- marcador LED ---- */
+.hero{padding:70px 0 0}
+.board{position:relative;margin:0 auto;max-width:640px;border-radius:14px;padding:10px;
+  background:linear-gradient(180deg,#2A3150,#141A30);box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08) inset}
+.board::before,.board::after{content:"";position:absolute;bottom:-46px;width:12px;height:46px;background:linear-gradient(90deg,#1A2038,#2B3352,#1A2038)}
+.board::before{left:22%}.board::after{right:22%}
+.panel{border-radius:8px;padding:14px 16px 12px;background-color:#03050C;
+  background-image:radial-gradient(rgba(255,178,26,.07) 1.2px,transparent 1.5px);background-size:6px 6px;overflow:hidden}
+.led{font-family:var(--dot);font-weight:900;color:var(--led);text-shadow:0 0 6px var(--ledglow),0 0 18px rgba(255,178,26,.25);letter-spacing:.04em}
+.led.a{color:#FF8A3D;text-shadow:0 0 6px rgba(255,106,19,.7),0 0 18px rgba(255,106,19,.3)}
+.led.b{color:#6EA8FF;text-shadow:0 0 6px rgba(59,130,246,.75),0 0 18px rgba(59,130,246,.3)}
+.panel .top{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.panel .score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:8px 0 4px}
+.panel .score .n{font-size:clamp(64px,17vw,108px);line-height:.95}
+.panel .score .t{font-size:clamp(14px,3.6vw,20px)}
+.panel .score .sa{text-align:right}.panel .score .sb{text-align:left}
+.panel .dash{font-size:44px;opacity:.6}
+.panel .pens{text-align:center;font-size:14px}
+.ticker{margin-top:10px;border-top:1px solid rgba(255,178,26,.18);padding-top:8px;overflow:hidden;white-space:nowrap;font-size:15px}
+.ticker span{display:inline-block;padding-left:100%}
+@media (prefers-reduced-motion:no-preference){.ticker span{animation:tick 26s linear infinite}}
+@media (prefers-reduced-motion:reduce){.ticker span{padding-left:0;white-space:normal}}
+@keyframes tick{to{transform:translateX(-100%)}}
+
+/* césped en perspectiva bajo el marcador */
+.pitch{position:relative;height:150px;width:100vw;margin-left:calc(50% - 50vw);perspective:420px;overflow:hidden;
+  -webkit-mask-image:radial-gradient(ellipse 55% 75% at 50% 35%,#000 35%,transparent 100%);mask-image:radial-gradient(ellipse 55% 75% at 50% 35%,#000 35%,transparent 100%)}
+body{overflow-x:hidden}
+.pitch div{position:absolute;left:-30%;right:-30%;top:10px;height:420px;transform:rotateX(62deg);transform-origin:top;
+  background:repeating-linear-gradient(90deg,#14532D 0 60px,#166534 60px 120px);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+.pitch div::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:rgba(255,255,255,.55);transform:translateX(-50%)}
+.pitch div::after{content:"";position:absolute;left:50%;top:60px;width:150px;height:150px;border:3px solid rgba(255,255,255,.55);border-radius:50%;transform:translateX(-50%)}
+
+/* ---- cabecera de liga ---- */
+.lhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:-40px 0 14px;position:relative}
+.lhead h1{font-family:var(--disp);font-weight:900;font-size:clamp(40px,9vw,64px);line-height:.9;margin:0;letter-spacing:.3px;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+.lhead .meta{color:var(--mut);margin-top:6px}
+.pickers{display:flex;gap:8px;flex-wrap:wrap}
+.sel{appearance:none;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:8px 34px 8px 14px;font-weight:600;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 18px) 54%,calc(100% - 13px) 54%;background-size:5px 5px;background-repeat:no-repeat}
+.sel option{background:var(--panel2)}
+
+/* ---- navegación ---- */
+nav.tabs{position:sticky;top:0;z-index:20;background:rgba(5,10,24,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:10px}
+nav.tabs button{flex:none;border:0;background:none;color:var(--mut);font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer}
+nav.tabs button.on{background:var(--txt);color:var(--night)}
+.userbtn{margin-left:auto}
+
+main{padding:18px 0 110px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;margin-bottom:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card h2{font-family:var(--disp);font-weight:800;font-size:30px;line-height:1;margin:0 0 12px;letter-spacing:.2px}
+.card h3{font-weight:700;font-size:15px;color:var(--mut);margin:18px 0 8px}
+.mut{color:var(--mut)} .hint{color:var(--mut);font-size:14px;margin:-4px 0 12px}
+
+/* ---- clasificación ---- */
+.top3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.top3 .p{position:relative;border-radius:var(--r-lg);padding:14px 12px 12px;background:var(--panel);border:1px solid var(--line);cursor:pointer;overflow:hidden}
+.top3 .p.first{border-color:rgba(255,178,26,.55);box-shadow:0 0 0 1px rgba(255,178,26,.25),0 18px 40px -18px rgba(255,178,26,.45)}
+.top3 .p .pos{font-family:var(--dot);font-weight:900;font-size:34px;line-height:1;color:var(--mut)}
+.top3 .p.first .pos{color:var(--led);text-shadow:0 0 10px var(--ledglow)}
+.top3 .p .nm{font-family:var(--disp);font-weight:800;font-size:24px;line-height:1.05;margin-top:8px;word-break:break-word}
+.top3 .p .pt{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:600;color:var(--mut);text-align:right;padding:6px 6px 8px;border-bottom:1px solid var(--line)}
+td{padding:11px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th.l,td.l{text-align:left}
+tbody tr{cursor:pointer;transition:background .15s}
+tbody tr:hover{background:rgba(255,255,255,.03)}
+td.pos{width:34px;font-family:var(--dot);font-weight:900;font-size:18px;color:var(--mut);text-align:left}
+td.nm b{font-weight:700}
+td.nm small{display:block;color:var(--mut);font-size:13px}
+td.pts{font-family:var(--dot);font-weight:900;font-size:22px;color:var(--led);text-shadow:0 0 8px rgba(255,178,26,.35)}
+.you{font-size:11px;font-weight:700;background:rgba(255,178,26,.15);color:var(--led);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+.up{color:var(--up)}.down{color:var(--down)}
+@media(max-width:560px){.hs{display:none}}
+.leaders{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.leaders>div{border:1px solid var(--line);border-radius:var(--r-md);padding:12px;cursor:pointer;background:rgba(255,255,255,.02)}
+.leaders .e{font-size:22px}.leaders .k{color:var(--mut);font-size:13px}.leaders .v{font-weight:700;font-size:17px;line-height:1.2;margin-top:2px}
+@media(max-width:600px){.leaders{grid-template-columns:repeat(2,1fr)}}
+
+/* ---- partidos ---- */
+.mcard .head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-weight:600}
+.mrow{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.mini{background:#03050C;border-radius:var(--r-md);padding:8px 14px;text-align:center;
+  background-image:radial-gradient(rgba(255,178,26,.07) 1.2px,transparent 1.5px);background-size:6px 6px}
+.mini .led{font-size:40px;line-height:1}
+.side{font-size:14px}.side.r{text-align:right}
+.side div{padding:3px 0}.side small{color:var(--mut);font-size:12.5px}
+.peto{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 6px;vertical-align:1px}.peto.a{background:var(--pa)}.peto.b{background:var(--pb)}
+.mvp{margin-top:10px;color:var(--mut);font-size:14px}
+
+/* ---- botones y formularios ---- */
+.btn{border:0;border-radius:var(--r-md);padding:11px 16px;font-weight:700;cursor:pointer;background:var(--led);color:#1A1200;box-shadow:0 0 0 0 var(--ledglow);transition:box-shadow .2s}
+.btn:hover{box-shadow:0 0 22px -4px var(--ledglow)}
+.btn.ghost{background:transparent;color:var(--txt);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.danger{background:rgba(248,113,113,.12);color:#FCA5A5}
+.btn.sm{padding:6px 11px;font-size:14px;border-radius:var(--r-sm)}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:14px;color:var(--mut);margin-bottom:5px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],textarea,select.plain{
+  width:100%;background:rgba(3,5,12,.6);border:1px solid var(--line);border-radius:var(--r-md);padding:11px 13px;outline:none}
+input:focus,select.plain:focus,textarea:focus{border-color:rgba(255,178,26,.6)}
+input[type=number]{width:90px}
+.inline{display:flex;gap:8px;flex-wrap:wrap}.inline>*{flex:1;min-width:150px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:15px;color:var(--txt)}
+.chip.on{background:var(--txt);color:var(--night);border-color:var(--txt)}
+.chip.A{background:var(--pa);border-color:var(--pa);color:#fff}
+.chip.B{background:var(--pb);border-color:var(--pb);color:#fff}
+.chip small{opacity:.65;font-weight:500}
+.sthead,.strow{display:grid;grid-template-columns:minmax(80px,1fr) repeat(4,auto) 32px;gap:6px;align-items:center}
+.sthead{font-size:12.5px;color:var(--mut);text-align:center;padding-bottom:4px}
+.strow{padding:8px 0;border-top:1px solid var(--line)}
+.strow .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stp{display:flex;align-items:center;justify-content:center}
+.stp b{min-width:22px;text-align:center;font-family:var(--dot);font-weight:900;font-size:19px;color:var(--led)}
+.stp button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;padding:0;font-weight:700}
+.star{background:none;border:0;cursor:pointer;font-size:20px;filter:grayscale(1);opacity:.3;padding:0}.star.on{filter:none;opacity:1}
+@media(max-width:560px){.sthead,.strow{grid-template-columns:repeat(4,1fr) 30px;gap:4px}.sthead>span:first-child{display:none}.strow .n{grid-column:1/-1}.stp button{width:25px;height:27px}.stp b{min-width:18px}}
+
+/* ---- equipos ---- */
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team{border-radius:var(--r-md);padding:12px;border:1px solid}
+.team.a{background:linear-gradient(180deg,rgba(255,106,19,.25),rgba(255,106,19,.06));border-color:rgba(255,106,19,.5)}
+.team.b{background:linear-gradient(180deg,rgba(59,130,246,.25),rgba(59,130,246,.06));border-color:rgba(59,130,246,.5)}
+.team h4{display:flex;justify-content:space-between;gap:8px;margin:0 0 6px;font-family:var(--disp);font-weight:800;font-size:24px}
+.team div{display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid var(--line);font-weight:600}
+.team div span{color:var(--mut)}
+.meter{height:8px;border-radius:5px;background:var(--pb);overflow:hidden;margin:8px 0 14px}.meter i{display:block;height:100%;background:var(--pa)}
+
+/* ---- listas, ficha, modal ---- */
+.list>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list>div:first-child{border-top:0}
+.kv{display:grid;grid-template-columns:1fr auto;gap:9px 14px;align-items:center}
+.kv b{font-family:var(--dot);font-weight:900;font-size:20px;color:var(--led)}
+.dots{display:flex;gap:5px}.dots i{width:16px;height:16px;border-radius:4px;background:rgba(255,255,255,.08)}.dots i.y{background:var(--up);box-shadow:0 0 8px rgba(52,211,153,.5)}
+.pcard{display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:var(--r-lg);padding:16px;margin-bottom:16px;
+  background:radial-gradient(100% 140% at 0% 0%,#1C2B66,#0B1230);border:1px solid var(--line)}
+.pcard .nm{font-family:var(--disp);font-weight:900;font-size:40px;line-height:.95}
+.pcard .lv{text-align:center}.pcard .lv .led{font-size:52px;line-height:.9;display:block}.pcard .lv small{color:var(--mut)}
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,4,12,.7);backdrop-filter:blur(3px)}
+.modal .card{width:100%;max-width:560px;max-height:90vh;overflow:auto;margin:0;border-radius:20px 20px 0 0;background:#0C1430}
+@media (prefers-reduced-motion:no-preference){.modal .card{animation:rise .22s ease-out}}
+@keyframes rise{from{transform:translateY(40px);opacity:.5}}
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:.25s;
+  background:var(--txt);color:var(--night);font-weight:700;padding:11px 18px;border-radius:12px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;border:0;border-radius:999px;padding:15px 22px;font-weight:800;font-size:16px;cursor:pointer;
+  background:var(--led);color:#1A1200;box-shadow:0 10px 30px -6px var(--ledglow)}
+.empty{text-align:center;padding:28px 12px}.empty .e{font-size:46px}
+.code{font-family:var(--dot);font-weight:900;font-size:34px;letter-spacing:.18em;color:var(--led);text-shadow:0 0 10px var(--ledglow)}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:rgba(255,255,255,.08);color:var(--mut)}
+.badge.admin{background:rgba(255,178,26,.15);color:var(--led)}
+.demo{background:rgba(255,178,26,.1);border:1px solid rgba(255,178,26,.35);color:#FFD27A;border-radius:var(--r-md);padding:9px 13px;font-size:14px;margin:0 0 14px}
+footer{color:var(--mut);text-align:center;font-size:13px;padding:6px 0 40px}
+
+/* ---- acceso ---- */
+.auth{max-width:440px;margin:0 auto;padding:0 16px 60px}
+.auth .card{margin-top:-30px}
+.auth .switch{display:flex;background:rgba(3,5,12,.6);border-radius:999px;padding:4px;margin-bottom:16px}
+.auth .switch button{flex:1;border:0;background:none;padding:9px;border-radius:999px;font-weight:700;color:var(--mut);cursor:pointer}
+.auth .switch button.on{background:var(--txt);color:var(--night)}
+.auth .btn{width:100%;padding:13px}
+.err{color:#FCA5A5;font-size:14px;margin:0 0 10px}
+.ok{color:var(--up);font-size:14px;margin:0 0 10px}
+.linkbtn{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;padding:0;font-size:14px}
+
+.btn.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px;background:#fff;color:#1F1F1F;box-shadow:none}
+.btn.gbtn:hover{box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <div class="tower l"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="tower r"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="beam l"></div><div class="beam r"></div>
+</div>
+<div id="root"><div class="boot">Encendiendo los focos…</div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal"></div>
+<script src="config.js"></script>
+<script type="module">
+// =============================================================
+//  Pachanga del Domingo · app
+//  Sin configuración (config.js vacío) arranca en modo demo.
+// =============================================================
+const CFG = window.PACHANGA_CONFIG || {};
+const DEMO = !(CFG.firebase && CFG.firebase.apiKey);
+const DEFAULT_CFG = {asistencia:1,victoria:3,empate:1,derrota:0,tanda:1,gol:3,asist:2,parada:1,penalti:1,mvp:2};
+const CFG_LABELS = {asistencia:'Por ir al partido',victoria:'Victoria',empate:'Empate',derrota:'Derrota',tanda:'Extra por ganar la tanda de penaltis',gol:'Gol',asist:'Asistencia',parada:'Parada',penalti:'Gol en la tanda de penaltis',mvp:'MVP del partido'};
+
+// ---------- utilidades ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum = a => a.reduce((s, v) => s + v, 0);
+const mean = a => a.length ? sum(a) / a.length : 0;
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
+const ls = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }, set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} } };
+const fmtLong = d => { const s = new Date(d + 'T12:00').toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'}); return s[0].toUpperCase() + s.slice(1); };
+const fmtShort = d => new Date(d + 'T12:00').toLocaleDateString('es-ES', {day:'numeric', month:'short'});
+const isoDay = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const lastSunday = () => { const d = new Date(); d.setDate(d.getDate() - d.getDay()); return isoDay(d); };
+const nextSunday = () => { const d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7)); return d.toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'short'}); };
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2200); }
+function errMsg(e){
+  const m = String(e?.message || e || '');
+  const code = e?.code || '';
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(code) || /Invalid login credentials/i.test(m)) return 'Email o contraseña incorrectos.';
+  if (/email-already-in-use/.test(code)) return 'Ya hay una cuenta con ese email. Entra con tu contraseña o con Google.';
+  if (/weak-password/.test(code)) return 'La contraseña tiene que tener al menos 6 caracteres.';
+  if (/invalid-email/.test(code)) return 'Ese email no es válido.';
+  if (/too-many-requests/.test(code)) return 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.';
+  if (/popup-closed-by-user|cancelled-popup-request/.test(code)) return 'Has cerrado la ventana de Google antes de terminar.';
+  if (/unauthorized-domain/.test(code)) return 'Falta autorizar esta web en Firebase (Authentication › Settings › Authorized domains).';
+  if (/operation-not-allowed/.test(code)) return 'Ese método de acceso no está activado en Firebase (Authentication › Sign-in method).';
+  if (/permission-denied/.test(code)) return 'No tienes permiso para hacer eso en esta liga.';
+  if (/network-request-failed|unavailable/.test(code)) return 'Sin conexión. Revisa tu internet.';
+  if (/already registered|already been registered/i.test(m)) return 'Ya hay una cuenta con ese email. Entra con tu contraseña.';
+  if (/Email not confirmed/i.test(m)) return 'Antes de entrar, confirma tu email con el enlace que te hemos enviado.';
+  if (/Password should be at least|at least 6/i.test(m)) return 'La contraseña tiene que tener al menos 6 caracteres.';
+  if (/rate limit|too many/i.test(m)) return 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.';
+  if (/Failed to fetch|NetworkError/i.test(m)) return 'Sin conexión con el servidor. Revisa tu internet.';
+  if (/row-level security|permission denied/i.test(m)) return 'No tienes permiso para hacer eso en esta liga.';
+  return m || 'Algo ha fallado. Vuelve a intentarlo.';
+}
+
+// =============================================================
+//  Acceso a datos: Firebase o demo en memoria (misma interfaz)
+// =============================================================
+async function firebaseApi(){
+  const base = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  const [{ initializeApp }, A, F] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+  const app = initializeApp(CFG.firebase), auth = A.getAuth(app), db = F.getFirestore(app);
+  const { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, writeBatch, arrayUnion, arrayRemove, serverTimestamp } = F;
+  const user = u => u ? { id: u.uid, email: u.email } : null;
+  const uidNow = () => auth.currentUser?.uid;
+  const genCode = () => { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(6)); r.forEach(n => s += c[n % c.length]); return s; };
+  const lref = id => doc(db, 'leagues', id);
+  const sub = (name, id) => id ? doc(db, 'leagues', L.id, name, id) : collection(db, 'leagues', L.id, name);
+  const sortByCreated = a => a.sort((x, y) => (x.createdAt?.seconds || 9e12) - (y.createdAt?.seconds || 9e12));
+  return {
+    demo: false,
+    async session(){ await auth.authStateReady(); return user(auth.currentUser); },
+    onAuth(cb){ A.onAuthStateChanged(auth, u => cb(u ? 'SIGNED_IN' : 'SIGNED_OUT', user(u))); },
+    async signUp(email, password, name){
+      const cred = await A.createUserWithEmailAndPassword(auth, email, password);
+      try { await A.updateProfile(cred.user, { displayName: name }); await setDoc(doc(db, 'users', cred.user.uid), { name: name.slice(0, 30) }); } catch (e){}
+      return { needsConfirm: false };
+    },
+    async signIn(email, password){ await A.signInWithEmailAndPassword(auth, email, password); },
+    async signInGoogle(){
+      const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+      try { await A.signInWithPopup(auth, p); }
+      catch (e){ if (/popup-blocked|operation-not-supported/.test(e.code || '')) await A.signInWithRedirect(auth, p); else throw e; }
+    },
+    async signOut(){ await A.signOut(auth); },
+    async resetPassword(email){ await A.sendPasswordResetEmail(auth, email); },
+    async updatePassword(){},
+    async profile(id){
+      const s = await getDoc(doc(db, 'users', id));
+      if (s.exists()) return { id, display_name: s.data().name };
+      const u = auth.currentUser, name = (u?.displayName || (u?.email || 'Jugador').split('@')[0]).slice(0, 30);
+      await setDoc(doc(db, 'users', id), { name });
+      return { id, display_name: name };
+    },
+    async updateProfile(id, name){ await setDoc(doc(db, 'users', id), { name: name.slice(0, 30) }); },
+    async myLeagues(id){
+      const qs = await getDocs(query(collection(db, 'leagues'), where('members', 'array-contains', id)));
+      return qs.docs.map(d => ({ id: d.id, name: d.data().name, role: (d.data().admins || []).includes(id) ? 'admin' : 'player' }));
+    },
+    async createLeague(name){
+      const me = uidNow(), code = genCode(), lid = doc(collection(db, 'leagues')).id, sid = doc(collection(db, 'leagues', lid, 'seasons')).id;
+      const b = writeBatch(db);
+      b.set(lref(lid), { name, ownerId: me, admins: [me], members: [me], config: DEFAULT_CFG, currentSeasonId: sid, joinCode: code, createdAt: serverTimestamp() });
+      b.set(doc(db, 'leagues', lid, 'seasons', sid), { name: 'Temporada 1', createdAt: serverTimestamp() });
+      b.set(doc(db, 'joinCodes', code), { leagueId: lid });
+      await b.commit();
+      return lid;
+    },
+    async joinLeague(code){
+      code = code.toUpperCase().trim();
+      const s = await getDoc(doc(db, 'joinCodes', code));
+      if (!s.exists()) throw new Error('Ese código no corresponde a ninguna liga');
+      const lid = s.data().leagueId;
+      try { await getDoc(lref(lid)); return lid; } catch (e){} // si ya eres miembro, puedes leerla
+      await updateDoc(lref(lid), { members: arrayUnion(uidNow()), joinedWith: code });
+      return lid;
+    },
+    async loadLeague(id){
+      const ls_ = await getDoc(lref(id)); const l = ls_.data();
+      const [p, s, m] = await Promise.all(['players', 'seasons', 'matches'].map(n => getDocs(collection(db, 'leagues', id, n))));
+      const names = {};
+      await Promise.all(l.members.map(async u => { try { const d = await getDoc(doc(db, 'users', u)); names[u] = d.exists() ? d.data().name : 'Sin nombre'; } catch (e){ names[u] = 'Sin nombre'; } }));
+      return {
+        id, name: l.name, owner_id: l.ownerId, config: l.config, current_season_id: l.currentSeasonId, join_code: l.joinCode,
+        players: p.docs.map(d => ({ id: d.id, name: d.data().name, user_id: d.data().userId || null })).sort((a, b) => a.name.localeCompare(b.name)),
+        seasons: sortByCreated(s.docs.map(d => ({ id: d.id, ...d.data() }))).map(x => ({ id: x.id, name: x.name })),
+        matches: m.docs.map(d => { const x = d.data(); return { id: d.id, league_id: id, season_id: x.seasonId, played_on: x.playedOn, team_a: x.teamA || [], team_b: x.teamB || [], stats: x.stats || {}, mvp: x.mvp || null }; }),
+        members: l.members.map(u => ({ user_id: u, role: (l.admins || []).includes(u) ? 'admin' : 'player', name: names[u] }))
+      };
+    },
+    async updateLeague(id, patch){
+      const p = {}; Object.entries(patch).forEach(([k, v]) => { p[k === 'current_season_id' ? 'currentSeasonId' : k] = v; });
+      await updateDoc(lref(id), p);
+    },
+    async deleteLeague(id){
+      for (const n of ['matches', 'players', 'seasons']){
+        const qs = await getDocs(collection(db, 'leagues', id, n));
+        for (let i = 0; i < qs.docs.length; i += 400){ const b = writeBatch(db); qs.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
+      }
+      const l = (await getDoc(lref(id))).data();
+      const b = writeBatch(db); b.delete(doc(db, 'joinCodes', l.joinCode)); b.delete(lref(id)); await b.commit();
+    },
+    async regenCode(id){
+      const old = L.join_code, code = genCode(), b = writeBatch(db);
+      b.delete(doc(db, 'joinCodes', old)); b.set(doc(db, 'joinCodes', code), { leagueId: id }); b.update(lref(id), { joinCode: code });
+      await b.commit(); return code;
+    },
+    async addPlayer(lid, name){ await addDoc(collection(db, 'leagues', lid, 'players'), { name, userId: null, createdAt: serverTimestamp() }); },
+    async updatePlayer(id, patch){ const p = {}; Object.entries(patch).forEach(([k, v]) => { p[k === 'user_id' ? 'userId' : k] = v; }); await updateDoc(sub('players', id), p); },
+    async deletePlayer(id){ await deleteDoc(sub('players', id)); },
+    async claimPlayer(id){ await updateDoc(sub('players', id), { userId: uidNow() }); },
+    async addSeason(lid, name){ const r = await addDoc(collection(db, 'leagues', lid, 'seasons'), { name, createdAt: serverTimestamp() }); return { id: r.id, name }; },
+    async updateSeason(id, patch){ await updateDoc(sub('seasons', id), patch); },
+    async saveMatch(m){
+      const data = { seasonId: m.season_id, playedOn: m.played_on, teamA: m.team_a, teamB: m.team_b, stats: m.stats, mvp: m.mvp || null, updatedAt: serverTimestamp() };
+      if (m.id) await setDoc(sub('matches', m.id), data); else await addDoc(collection(db, 'leagues', m.league_id, 'matches'), data);
+    },
+    async deleteMatch(id){ await deleteDoc(sub('matches', id)); },
+    async setRole(lid, u, role){ await updateDoc(lref(lid), { admins: role === 'admin' ? arrayUnion(u) : arrayRemove(u) }); },
+    async removeMember(lid, u){ await updateDoc(lref(lid), { members: arrayRemove(u), admins: arrayRemove(u) }); }
+  };
+}
+
+function demoApi(){
+  // Datos de ejemplo para enseñar la app sin servidor.
+  const names = ['Sergi','Pol','Marcos','Nacho','Hugo','Álex','Toni','Iker','Javi','Edu','Rubén','Dani'];
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const me = { id: 'demo-yo', email: 'tu@ejemplo.com' };
+  const L = { id: 'demo-liga', name: 'Pachanga del Domingo', owner_id: me.id, config: clone(DEFAULT_CFG), join_code: 'K7Q2PX', current_season_id: 's2',
+    players: names.map((n, i) => ({ id: 'p' + i, name: n, user_id: i === 0 ? me.id : null })),
+    seasons: [{ id: 's1', name: 'Temporada 2025-26' }, { id: 's2', name: 'Temporada 2026-27' }],
+    matches: [], members: [{ user_id: me.id, role: 'admin', name: 'Sergi' }, { user_id: 'u2', role: 'player', name: 'Pol' }, { user_id: 'u3', role: 'player', name: 'Marcos' }] };
+  const skill = Object.fromEntries(L.players.map(p => [p.id, .5 + rnd()]));
+  const d = new Date(2026, 1, 1);
+  for (let k = 0; k < 60; k++){
+    const day = isoDay(d), ids = L.players.map(p => p.id).filter(() => rnd() < .82).sort(() => rnd() - .5);
+    const h = Math.floor(ids.length / 2), stats = {};
+    ids.forEach(id => { const s = skill[id]; stats[id] = { g: Math.floor(rnd() * 3.2 * s), a: Math.floor(rnd() * 2.4 * s), p: rnd() < .35 ? Math.floor(rnd() * 5) : 0 }; });
+    const ga = sum(ids.slice(0, h).map(i => stats[i].g)), gb = sum(ids.slice(h).map(i => stats[i].g));
+    if (ga === gb){ stats[ids[0]].pen = 3; stats[ids[h]].pen = 2; }
+    L.matches.push({ id: 'm' + k, league_id: L.id, season_id: day < '2026-09-01' ? 's1' : 's2', played_on: day, team_a: ids.slice(0, h), team_b: ids.slice(h), stats, mvp: pick(ids) });
+    d.setDate(d.getDate() + 7); if (day > '2026-06-20' && day < '2026-09-01') d.setMonth(8, 6);
+    if (isoDay(d) > lastSunday()) break;
+  }
+  const db = { leagues: [L] };
+  let session = null, profileName = 'Sergi', authCb = () => {};
+  const find = id => db.leagues.find(l => l.id === id);
+  const leagueOfPlayer = id => db.leagues.find(l => l.players.some(p => p.id === id));
+  const wait = () => new Promise(r => setTimeout(r, 120));
+  return {
+    demo: true,
+    async session(){ return session; },
+    onAuth(cb){ authCb = cb; },
+    async signUp(email, pw, name){ await wait(); if (pw.length < 6) throw new Error('at least 6'); profileName = name || profileName; session = me; authCb('SIGNED_IN', me); return { needsConfirm: false }; },
+    async signIn(email, pw){ await wait(); if (!email || !pw) throw new Error('Invalid login credentials'); session = me; authCb('SIGNED_IN', me); },
+    async signInGoogle(){ await wait(); session = me; authCb('SIGNED_IN', me); },
+    async signOut(){ session = null; authCb('SIGNED_OUT', null); },
+    async resetPassword(){ await wait(); },
+    async updatePassword(){ await wait(); },
+    async profile(){ return { id: me.id, display_name: profileName }; },
+    async updateProfile(id, n){ profileName = n; },
+    async myLeagues(){ return db.leagues.map(l => ({ id: l.id, name: l.name, role: 'admin' })); },
+    async createLeague(name){ const s = uid(), l = { id: uid(), name, owner_id: me.id, config: clone(DEFAULT_CFG), join_code: 'NUEVA1', current_season_id: s, players: [], seasons: [{ id: s, name: 'Temporada 1' }], matches: [], members: [{ user_id: me.id, role: 'admin', name: profileName }] }; db.leagues.push(l); return l.id; },
+    async joinLeague(code){ const l = db.leagues.find(x => x.join_code === code.toUpperCase().trim()); if (!l) throw new Error('Ese código no corresponde a ninguna liga'); return l.id; },
+    async loadLeague(id){ await wait(); return clone(find(id)); },
+    async updateLeague(id, patch){ Object.assign(find(id), clone(patch)); },
+    async deleteLeague(id){ db.leagues = db.leagues.filter(l => l.id !== id); },
+    async regenCode(id){ const c = Math.random().toString(36).slice(2, 8).toUpperCase(); find(id).join_code = c; return c; },
+    async addPlayer(lid, name){ find(lid).players.push({ id: uid(), name, user_id: null }); },
+    async updatePlayer(id, patch){ Object.assign(leagueOfPlayer(id).players.find(p => p.id === id), patch); },
+    async deletePlayer(id){ const l = leagueOfPlayer(id); l.players = l.players.filter(p => p.id !== id); },
+    async claimPlayer(id){ const l = leagueOfPlayer(id); if (l.players.some(p => p.user_id === me.id)) throw new Error('Ya tienes un jugador vinculado en esta liga'); l.players.find(p => p.id === id).user_id = me.id; },
+    async addSeason(lid, name){ const s = { id: uid(), name }; find(lid).seasons.push(s); return s; },
+    async updateSeason(id, patch){ db.leagues.forEach(l => l.seasons.forEach(s => { if (s.id === id) Object.assign(s, patch); })); },
+    async saveMatch(m){ const l = find(m.league_id); if (m.id){ const i = l.matches.findIndex(x => x.id === m.id); l.matches[i] = clone(m); } else l.matches.push({ ...clone(m), id: uid() }); },
+    async deleteMatch(id){ db.leagues.forEach(l => { l.matches = l.matches.filter(m => m.id !== id); }); },
+    async setRole(lid, u, role){ find(lid).members.find(x => x.user_id === u).role = role; },
+    async removeMember(lid, u){ const l = find(lid); l.members = l.members.filter(x => x.user_id !== u); }
+  };
+}
+
+// =============================================================
+//  Estado de la app
+// =============================================================
+let api, me = null, profile = null, myLeagues = [], L = null;
+let view = 'clasificacion', seasonSel = null, draft = null, picked = null, proposal = null;
+let authMode = 'login', authMsg = null, recovery = false;
+let pendingCode = (location.hash.match(/^#unirse-([A-Za-z0-9]{4,10})$/) || [])[1] || ls.get('pch_pending_code');
+if (pendingCode) ls.set('pch_pending_code', pendingCode);
+
+const isAdmin = () => !!L && L.role === 'admin';
+const seasonId = () => seasonSel || L.current_season_id;
+const seasonName = id => id === 'all' ? 'el histórico' : (L.seasons.find(s => s.id === id)?.name || 'Temporada');
+const pname = id => L.players.find(p => p.id === id)?.name || 'Ex jugador';
+const allMatches = () => L.matches.slice().sort((a, b) => a.played_on < b.played_on ? -1 : a.played_on > b.played_on ? 1 : 0);
+const seasonMatches = (sid = seasonId()) => allMatches().filter(m => sid === 'all' || m.season_id === sid);
+const myPlayer = () => L.players.find(p => p.user_id === me.id);
+
+// ---------- puntuación ----------
+const teamOf = (m, id) => m.team_a.includes(id) ? 'A' : m.team_b.includes(id) ? 'B' : null;
+const tot = (m, team, k) => sum(m[team].map(id => (m.stats[id] || {})[k] || 0));
+function result(m){
+  const a = tot(m, 'team_a', 'g'), b = tot(m, 'team_b', 'g'), pa = tot(m, 'team_a', 'pen'), pb = tot(m, 'team_b', 'pen');
+  const winner = a > b ? 'A' : b > a ? 'B' : pa > pb ? 'A' : pb > pa ? 'B' : null;
+  return { a, b, pa, pb, tie: a === b, winner, pens: a === b && pa + pb > 0 };
+}
+function pts(m, id){
+  const c = { ...DEFAULT_CFG, ...L.config }, team = teamOf(m, id); if (!team) return null;
+  const r = result(m), st = m.stats[id] || {};
+  let p = c.asistencia;
+  if (r.tie){ p += c.empate; if (r.winner === team) p += c.tanda; } else p += r.winner === team ? c.victoria : c.derrota;
+  p += (st.g || 0) * c.gol + (st.a || 0) * c.asist + (st.p || 0) * c.parada + (st.pen || 0) * c.penalti;
+  if (m.mvp === id) p += c.mvp;
+  return p;
+}
+function formAll(){
+  const ms = allMatches().slice(-5), out = {};
+  const avgs = {}; let max = 0;
+  L.players.forEach(p => { const v = ms.map(m => pts(m, p.id)).filter(x => x !== null); avgs[p.id] = mean(v); max = Math.max(max, avgs[p.id]); });
+  L.players.forEach(p => {
+    const last = ms.map(m => pts(m, p.id)), played = last.filter(x => x !== null);
+    const att = ms.length ? played.length / ms.length : 0, score = ms.length ? .5 * att + .5 * (max ? avgs[p.id] / max : 0) : 0;
+    const all = allMatches().map(m => pts(m, p.id)).filter(x => x !== null);
+    const trend = all.length >= 3 ? mean(all.slice(-2)) - mean(all.slice(-5, -2)) : 0;
+    const lab = !ms.length ? ['⚪','Sin partidos'] : score >= .8 ? ['🔥','En racha'] : score >= .6 ? ['💪','En forma'] : score >= .4 ? ['🙂','Normal'] : score >= .2 ? ['😮‍💨','Bajo de forma'] : ['🛋️','Desaparecido'];
+    out[p.id] = { score, att, trend, e: lab[0], t: lab[1], last };
+  });
+  return out;
+}
+function standings(sid = seasonId()){
+  const rows = {}, F = formAll();
+  L.players.forEach(p => rows[p.id] = { id: p.id, name: p.name, user_id: p.user_id, pj: 0, g: 0, a: 0, p: 0, pen: 0, v: 0, e: 0, d: 0, mvp: 0, pts: 0, form: F[p.id] });
+  seasonMatches(sid).forEach(m => { const r = result(m);
+    [...m.team_a, ...m.team_b].forEach(id => { const x = rows[id]; if (!x) return; const st = m.stats[id] || {}, t = teamOf(m, id);
+      x.pj++; x.g += st.g || 0; x.a += st.a || 0; x.p += st.p || 0; x.pen += st.pen || 0; x.pts += pts(m, id); if (m.mvp === id) x.mvp++;
+      if (r.tie) x.e++; else if (r.winner === t) x.v++; else x.d++; }); });
+  return Object.values(rows).map(x => ({ ...x, avg: x.pj ? x.pts / x.pj : 0 }))
+    .sort((a, b) => b.pts - a.pts || b.avg - a.avg || b.g - a.g || a.name.localeCompare(b.name));
+}
+function levels(){
+  const ms = allMatches(), lv = {}, known = [];
+  L.players.forEach(p => { const v = ms.map(m => pts(m, p.id)).filter(x => x !== null).slice(-10); lv[p.id] = v.length ? mean(v) : null; if (v.length) known.push(lv[p.id]); });
+  const base = known.length ? mean(known) : 5;
+  Object.keys(lv).forEach(k => { if (lv[k] === null) lv[k] = base; });
+  const vals = Object.values(lv), mx = Math.max(...vals), mn = Math.min(...vals);
+  const rating = id => Math.round(60 + 39 * ((lv[id] - mn) / ((mx - mn) || 1)));
+  return { lv, rating };
+}
+function balance(ids, lv){
+  const half = Math.floor(ids.length / 2), seen = new Set(), out = [];
+  const score = A => Math.abs(sum(A.map(i => lv[i])) - sum(ids.filter(i => !A.includes(i)).map(i => lv[i])));
+  for (let it = 0; it < 400; it++){
+    const sh = ids.slice().sort(() => Math.random() - .5); let A = sh.slice(0, half), B = sh.slice(half), s = score(A), imp = it % 2 === 0;
+    while (imp){ imp = false; for (let i = 0; i < A.length; i++) for (let j = 0; j < B.length; j++){ const A2 = A.slice(); A2[i] = B[j]; const s2 = score(A2); if (s2 < s - 1e-9){ [A[i], B[j]] = [B[j], A[i]]; s = s2; imp = true; } } }
+    const k1 = A.slice().sort().join(), k2 = B.slice().sort().join(), k = k1 < k2 ? k1 : k2;
+    if (!seen.has(k)){ seen.add(k); out.push({ A, B, diff: s }); }
+  }
+  out.sort((x, y) => x.diff - y.diff);
+  const good = out.filter(x => x.diff <= out[0].diff + Math.max(1.5, out[0].diff * .5));
+  return (good.length > 1 ? good : out).slice(0, 6);
+}
+
+// =============================================================
+//  Carga
+// =============================================================
+async function boot(){
+  try { api = DEMO ? demoApi() : await firebaseApi(); }
+  catch (e){ $('#root').innerHTML = `<div class="auth"><div class="card" style="margin-top:120px"><h2>No se ha podido conectar</h2><p class="mut">Revisa los datos de config.js y tu conexión, y recarga la página.</p></div></div>`; return; }
+  me = await api.session();
+  api.onAuth(async (ev, u) => {
+    if (ev === 'PASSWORD_RECOVERY'){ recovery = true; me = u; renderAuth(); return; }
+    if (ev === 'SIGNED_OUT'){ me = null; L = null; renderAuth(); return; }
+    if (ev === 'SIGNED_IN' && u && (!me || me.id !== u.id) && !recovery){ me = u; await enter(); }
+  });
+  if (me && !recovery) await enter(); else if (!recovery) renderAuth();
+}
+async function enter(){
+  try {
+    profile = await api.profile(me.id);
+    if (pendingCode){ try { const id = await api.joinLeague(pendingCode); ls.set('pch_league', id); toast('Ya estás dentro de la liga'); } catch (e){ toast(errMsg(e)); } pendingCode = null; ls.set('pch_pending_code', ''); history.replaceState(null, '', location.pathname); }
+    myLeagues = await api.myLeagues(me.id);
+    const want = ls.get('pch_league');
+    const id = myLeagues.some(l => l.id === want) ? want : myLeagues[0]?.id;
+    if (id) await loadLeague(id); else { L = null; render(); }
+  } catch (e){ toast(errMsg(e)); renderAuth(); }
+}
+async function loadLeague(id){
+  const data = await api.loadLeague(id);
+  data.config = { ...DEFAULT_CFG, ...(data.config || {}) };
+  data.role = data.members.find(x => x.user_id === me.id)?.role || 'player';
+  L = data; ls.set('pch_league', id);
+  render();
+}
+async function act(fn, okText){
+  try { await fn(); if (L) await loadLeague(L.id); if (okText) toast(okText); return true; }
+  catch (e){ toast(errMsg(e)); return false; }
+}
+
+// =============================================================
+//  Pantalla de acceso
+// =============================================================
+function scoreboard({ top = '', left = '', right = '', a = '', b = '', foot = '', ticker = '' }){
+  return `<div class="board"><div class="panel">
+    <div class="top led"><span>${top}</span><span>${foot}</span></div>
+    <div class="score"><div class="sa"><div class="n led a">${a}</div><div class="t led a">${left}</div></div><div class="dash led">-</div><div class="sb"><div class="n led b">${b}</div><div class="t led b">${right}</div></div></div>
+    ${ticker ? `<div class="ticker led"><span>${ticker}</span></div>` : ''}
+  </div></div><div class="pitch"><div></div></div>`;
+}
+function renderAuth(){
+  const t = recovery ? 'Nueva contraseña' : authMode === 'login' ? 'Entrar' : authMode === 'signup' ? 'Crear cuenta' : 'Recuperar contraseña';
+  let form;
+  if (recovery) form = `<form data-form="newpass"><label class="field"><span>Nueva contraseña</span><input type="password" name="pw" minlength="6" required autocomplete="new-password"></label><button class="btn">Guardar contraseña</button></form>`;
+  else if (authMode === 'reset') form = `<form data-form="reset"><label class="field"><span>Email</span><input type="email" name="email" required autocomplete="email"></label><button class="btn">Enviar enlace</button><p style="margin:14px 0 0"><button type="button" class="linkbtn" data-a="authmode" data-v="login">Volver a entrar</button></p></form>`;
+  else form = `<div class="switch"><button type="button" class="${authMode === 'login' ? 'on' : ''}" data-a="authmode" data-v="login">Entrar</button><button type="button" class="${authMode === 'signup' ? 'on' : ''}" data-a="authmode" data-v="signup">Crear cuenta</button></div>
+    <button type="button" class="btn ghost gbtn" data-a="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar con Google</button>
+    <div class="or"><span>o con tu email</span></div>
+    <form data-form="${authMode}">
+      ${authMode === 'signup' ? `<label class="field"><span>Tu nombre o mote</span><input type="text" name="name" required maxlength="30" autocomplete="nickname"></label>` : ''}
+      <label class="field"><span>Email</span><input type="email" name="email" required autocomplete="email"></label>
+      <label class="field"><span>Contraseña</span><input type="password" name="pw" required minlength="6" autocomplete="${authMode === 'login' ? 'current-password' : 'new-password'}"></label>
+      <button class="btn">${authMode === 'login' ? 'Entrar' : 'Crear cuenta'}</button>
+      ${authMode === 'login' ? `<p style="margin:14px 0 0"><button type="button" class="linkbtn" data-a="authmode" data-v="reset">He olvidado la contraseña</button></p>` : ''}
+    </form>`;
+  $('#root').innerHTML = `<header class="hero"><div class="wrap">${scoreboard({ top: 'PACHANGA', foot: 'DOMINGO', a: '0', b: '0', left: 'NARANJA', right: 'AZUL', ticker: pendingCode ? 'TE HAN INVITADO A UNA LIGA · CREA TU CUENTA O ENTRA PARA UNIRTE' : 'RESULTADOS · RANKING · ESTADO DE FORMA · EQUIPOS EQUILIBRADOS · TEMPORADAS' })}</div></header>
+    <div class="auth"><div class="card"><h2>${t}</h2>
+      ${DEMO ? '<div class="demo">Modo demo: entra con Google o con cualquier email y una contraseña de 6 caracteres. Cuando pegues la configuración de Firebase en config.js, las cuentas serán reales.</div>' : ''}
+      ${pendingCode ? `<p class="hint">Después de entrar te unirás a la liga con el código <b>${esc(pendingCode)}</b>.</p>` : ''}
+      ${authMsg ? `<p class="${authMsg.ok ? 'ok' : 'err'}">${esc(authMsg.text)}</p>` : ''}${form}</div></div>`;
+}
+
+// =============================================================
+//  App
+// =============================================================
+const TABS = [['clasificacion','Clasificación'],['partidos','Partidos'],['equipos','Hacer equipos'],['jugadores','Jugadores'],['temporadas','Temporadas']];
+function render(){
+  if (!me) return renderAuth();
+  if (!L){ $('#root').innerHTML = heroGeneric() + `<main class="wrap">${vNoLeague()}</main>`; return; }
+  const sid = seasonId(), ms = seasonMatches(), last = ms[ms.length - 1], st = standings();
+  let board;
+  if (last){
+    const r = result(last);
+    board = scoreboard({ top: esc(fmtShort(last.played_on)).toUpperCase(), foot: r.pens ? `PENALTIS ${r.pa}-${r.pb}` : 'FINAL', a: r.a, b: r.b, left: 'NARANJA', right: 'AZUL', ticker: tickerText(st) });
+  } else board = scoreboard({ top: 'SIN PARTIDOS', foot: esc(seasonName(sid)).toUpperCase(), a: '0', b: '0', left: 'NARANJA', right: 'AZUL', ticker: `PRÓXIMO PARTIDO: ${nextSunday().toUpperCase()}` });
+  const tabs = [...TABS, ...(isAdmin() ? [['ajustes','Ajustes']] : []), ['cuenta','Mi cuenta']];
+  $('#root').innerHTML = `<header class="hero"><div class="wrap">${board}
+    <div class="lhead"><div><h1>${esc(L.name)}</h1><div class="meta">${ms.length} partido${ms.length === 1 ? '' : 's'} · ${L.players.length} jugador${L.players.length === 1 ? '' : 'es'} · ${isAdmin() ? '<span class="badge admin">Administras esta liga</span>' : '<span class="badge">Jugador</span>'}</div></div>
+    <div class="pickers"><select class="sel" data-ch="league" aria-label="Liga">${myLeagues.map(l => `<option value="${l.id}" ${l.id === L.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}<option value="__new">+ Crear o unirse a otra liga</option></select>
+    <select class="sel" data-ch="season" aria-label="Temporada">${L.seasons.map(s => `<option value="${s.id}" ${s.id === sid ? 'selected' : ''}>${esc(s.name)}${s.id === L.current_season_id ? ' (en juego)' : ''}</option>`).join('')}<option value="all" ${sid === 'all' ? 'selected' : ''}>Histórico</option></select></div></div>
+    </div></header>
+    <nav class="tabs"><div class="wrap">${tabs.map(t => `<button data-a="tab" data-v="${t[0]}" class="${view === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div></nav>
+    <main class="wrap">${DEMO ? '<div class="demo">Estás viendo la demo con datos inventados. Cuando pegues la configuración de Firebase en config.js, cada uno tendrá su cuenta y los datos serán reales.</div>' : ''}${(VIEWS[view] || vTabla)()}</main>
+    ${isAdmin() && view !== 'nuevo' ? '<button class="fab" data-a="tab" data-v="nuevo">+ Apuntar partido</button>' : ''}
+    <footer>Pachanga del Domingo</footer>`;
+}
+function heroGeneric(){ return `<header class="hero"><div class="wrap">${scoreboard({ top: 'PACHANGA', foot: 'DOMINGO', a: '0', b: '0', left: 'NARANJA', right: 'AZUL', ticker: 'CREA TU LIGA O ÚNETE CON UN CÓDIGO' })}</div></header>`; }
+function tickerText(st){
+  const F = st.filter(x => x.pj), parts = [];
+  if (F.length){
+    const by = k => F.slice().sort((a, b) => b[k] - a[k])[0];
+    parts.push(`LÍDER: ${by('pts').name} ${by('pts').pts} PTS`, `PICHICHI: ${by('g').name} ${by('g').g} GOLES`, `ASISTENTE: ${by('a').name} ${by('a').a}`, `MÁS PARADAS: ${by('p').name} ${by('p').p}`);
+    const f = st.slice().sort((a, b) => b.form.score - a.form.score)[0]; parts.push(`EN RACHA: ${f.name}`);
+  }
+  parts.push(`PRÓXIMO PARTIDO: ${nextSunday()}`);
+  return esc(parts.join('   ·   ').toUpperCase());
+}
+
+function vNoLeague(){
+  return `<div class="card"><h2>Hola, ${esc(profile?.display_name || '')}</h2><p class="mut">Todavía no estás en ninguna liga.</p>
+    <h3>Únete con el código que te ha pasado tu administrador</h3><form data-form="join" class="inline"><input type="text" name="code" placeholder="Código, p. ej. K7Q2PX" required maxlength="10" style="text-transform:uppercase"><button class="btn" style="flex:0">Unirme</button></form>
+    <h3>O crea tu propia liga</h3><form data-form="newleague" class="inline"><input type="text" name="name" placeholder="Nombre de la liga" required maxlength="60"><button class="btn ghost" style="flex:0">Crear liga</button></form></div>
+    <div class="btns"><button class="btn ghost" data-a="signout">Cerrar sesión</button></div>`;
+}
+function emptyPlayers(){
+  return `<div class="card empty"><div class="e">👟</div><h2>Falta la gente</h2><p class="mut">${isAdmin() ? 'Añade a los habituales del domingo para empezar.' : 'El administrador todavía no ha añadido jugadores.'}</p>${isAdmin() ? '<button class="btn" data-a="tab" data-v="jugadores">Añadir jugadores</button>' : ''}</div>`;
+}
+
+const VIEWS = {
+  clasificacion(){
+    if (!L.players.length) return emptyPlayers();
+    const st = standings(), played = seasonMatches().length, mine = myPlayer()?.id;
+    let h = '';
+    if (played && st.length >= 3) h += `<div class="top3">${st.slice(0, 3).map((x, i) => `<div class="p ${i === 0 ? 'first' : ''}" data-a="player" data-v="${x.id}"><div class="pos">${i + 1}</div><div class="nm">${esc(x.name)}</div><div class="pt">${x.pts} puntos</div></div>`).join('')}</div>`;
+    h += `<div class="card"><h2>Clasificación</h2><table><thead><tr><th class="l"></th><th class="l">Jugador</th><th>PJ</th><th>G</th><th>A</th><th class="hs">Par</th><th class="hs">Media</th><th>Pts</th></tr></thead><tbody>${st.map((x, i) => {
+      const tr = x.form.trend > 1 ? ' <span class="up" title="A mejor">▲</span>' : x.form.trend < -1 ? ' <span class="down" title="A peor">▼</span>' : '';
+      return `<tr data-a="player" data-v="${x.id}"><td class="pos">${i + 1}</td><td class="l nm"><b>${esc(x.name)}</b>${x.id === mine ? '<span class="you">Tú</span>' : ''} ${x.form.e}${tr}<small>${x.form.t}</small></td><td>${x.pj}</td><td>${x.g}</td><td>${x.a}</td><td class="hs">${x.p}</td><td class="hs">${x.avg.toFixed(1)}</td><td class="pts">${x.pts}</td></tr>`; }).join('')}</tbody></table>
+      <p class="hint" style="margin:12px 0 0">La forma mira los últimos 5 domingos: si vienes y cuántos puntos sacas. ▲▼ indica si vas a mejor o a peor.</p></div>`;
+    if (played){
+      const by = k => st.slice().sort((a, b) => b[k] - a[k])[0], f = st.slice().sort((a, b) => b.form.score - a.form.score)[0];
+      h += `<div class="card"><h2>Los mejores</h2><div class="leaders">${[['⚽','Pichichi',by('g'),by('g').g + ' goles'],['🎯','Asistente',by('a'),by('a').a + ' asistencias'],['🧤','Más paradas',by('p'),by('p').p + ' paradas'],['🔥','Mejor forma',f,f.form.t]].map(z => `<div data-a="player" data-v="${z[2].id}"><div class="e">${z[0]}</div><div class="k">${z[1]}</div><div class="v">${esc(z[2].name)}</div><div class="k">${z[3]}</div></div>`).join('')}</div></div>`;
+    }
+    return h;
+  },
+  partidos(){
+    const ms = seasonMatches().reverse();
+    if (!ms.length) return `<div class="card empty"><div class="e">📋</div><h2>Sin partidos en ${esc(seasonName(seasonId()))}</h2>${isAdmin() ? '<p class="mut">Apunta el del domingo y la clasificación se pone en marcha.</p><button class="btn" data-a="tab" data-v="nuevo">Apuntar partido</button>' : '<p class="mut">En cuanto el administrador apunte el primero, aparecerá aquí.</p>'}</div>`;
+    const side = (m, team, c, right) => `<div class="side${right ? ' r' : ''}">${m[team].map(id => { const st = m.stats[id] || {}, ex = [];
+      if (st.g) ex.push('⚽' + st.g); if (st.a) ex.push('🎯' + st.a); if (st.p) ex.push('🧤' + st.p); if (st.pen) ex.push('🥅' + st.pen);
+      return `<div>${right ? '' : `<span class="peto ${c}" style="margin-left:0"></span>`}${esc(pname(id))}${right ? `<span class="peto ${c}" style="margin-right:0"></span>` : ''}<br><small>${ex.join(' ')}${ex.length ? ' · ' : ''}${pts(m, id)} pts</small></div>`; }).join('')}</div>`;
+    return ms.map(m => { const r = result(m);
+      return `<div class="card mcard"><div class="head"><span>${fmtLong(m.played_on)}</span>${isAdmin() ? `<span class="btns"><button class="btn ghost sm" data-a="editmatch" data-v="${m.id}">Editar</button><button class="btn danger sm" data-a="delmatch" data-v="${m.id}">Borrar</button></span>` : ''}</div>
+        <div class="mrow">${side(m, 'team_a', 'a')}<div class="mini"><div class="led"><span class="led a">${r.a}</span> - <span class="led b">${r.b}</span></div>${r.pens ? `<div class="led" style="font-size:13px">PEN ${r.pa}-${r.pb}</div>` : ''}</div>${side(m, 'team_b', 'b', true)}</div>
+        ${m.mvp ? `<div class="mvp">⭐ MVP: <b>${esc(pname(m.mvp))}</b></div>` : ''}</div>`; }).join('');
+  },
+  nuevo(){
+    if (!isAdmin()) return '<div class="card mut">Solo los administradores apuntan partidos.</div>';
+    if (!L.players.length) return emptyPlayers();
+    if (!draft) draft = newDraft();
+    const r = result(draft), editing = !!draft.id;
+    let h = `<div class="card"><h2>${editing ? 'Editar partido' : 'Apuntar partido'}</h2><div class="inline"><input type="date" data-ch="d-date" value="${draft.played_on}" aria-label="Fecha"><select class="plain" data-ch="d-season" aria-label="Temporada">${L.seasons.map(s => `<option value="${s.id}" ${s.id === draft.season_id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
+      <h3>¿Quién jugó y con qué peto?</h3><p class="hint">Toca un nombre: una vez <b style="color:var(--pa)">naranja</b>, dos veces <b style="color:#6EA8FF">azul</b>, tres veces no jugó.</p>
+      <div class="chips">${L.players.map(p => `<button class="chip ${teamOf(draft, p.id) || ''}" data-a="chip" data-v="${p.id}">${esc(p.name)}</button>`).join('')}</div></div>`;
+    if (draft.team_a.length || draft.team_b.length){
+      const block = (team, c, label) => !draft[team].length ? '' : `<h3><span class="peto ${c}" style="margin-left:0"></span>${label}</h3><div class="sthead"><span></span><span>Gol</span><span>Asist.</span><span>Parada</span><span>Penalti</span><span>MVP</span></div>` +
+        draft[team].map(id => { const st = draft.stats[id] || {};
+          return `<div class="strow"><span class="n">${esc(pname(id))}</span>${['g','a','p','pen'].map(k => `<span class="stp"><button data-a="stat" data-v="${id}|${k}|-1" aria-label="Restar">−</button><b>${st[k] || 0}</b><button data-a="stat" data-v="${id}|${k}|1" aria-label="Sumar">+</button></span>`).join('')}<button class="star ${draft.mvp === id ? 'on' : ''}" data-a="mvp" data-v="${id}" aria-label="MVP">⭐</button></div>`; }).join('');
+      h += `<div class="card"><div class="mini" style="max-width:220px;margin:0 auto 8px"><div class="led" style="font-size:52px"><span class="led a">${r.a}</span> - <span class="led b">${r.b}</span></div></div>
+        <p class="hint" style="text-align:center;margin:0 0 8px">${r.tie && draft.team_a.length && draft.team_b.length ? `Empate: apunta los goles de la tanda en Penalti (${r.pa}-${r.pb})` : 'El marcador sale de los goles de cada uno'}</p>
+        ${block('team_a', 'a', 'Naranja')}${block('team_b', 'b', 'Azul')}</div>
+        <div class="btns"><button class="btn" data-a="savematch">${editing ? 'Guardar cambios' : 'Guardar partido'}</button><button class="btn ghost" data-a="canceldraft">${editing ? 'Cancelar' : 'Empezar de cero'}</button></div>`;
+    }
+    return h;
+  },
+  equipos(){
+    if (L.players.length < 2) return emptyPlayers();
+    if (!picked){ picked = new Set(); const last = allMatches().slice(-1)[0]; if (last) [...last.team_a, ...last.team_b].forEach(id => picked.add(id)); }
+    const { lv, rating } = levels();
+    let h = `<div class="card"><h2>Hacer equipos</h2><p class="hint">Marca quién viene este domingo. Se reparten según los puntos que saca cada uno en sus últimos 10 partidos (el número es su nivel, de 60 a 99).</p>
+      <div class="chips">${L.players.map(p => `<button class="chip ${picked.has(p.id) ? 'on' : ''}" data-a="pick" data-v="${p.id}">${esc(p.name)} <small>${rating(p.id)}</small></button>`).join('')}</div>
+      <div class="btns" style="margin-top:14px"><button class="btn" data-a="maketeams">Repartir equipos</button><span class="mut">${picked.size} convocados</span></div></div>`;
+    if (proposal){
+      const o = proposal.list[proposal.i], sa = sum(o.A.map(i => lv[i])), sb = sum(o.B.map(i => lv[i])), pa = sa / ((sa + sb) || 1) * 100;
+      const row = id => `<div>${esc(pname(id))}<span>${rating(id)}</span></div>`;
+      h += `<div class="card"><h2>Propuesta ${proposal.i + 1} de ${proposal.list.length}</h2><div class="teams"><div class="team a"><h4>Naranja<span>${sum(o.A.map(rating))}</span></h4>${o.A.map(row).join('')}</div><div class="team b"><h4>Azul<span>${sum(o.B.map(rating))}</span></h4>${o.B.map(row).join('')}</div></div>
+        <p style="text-align:center;margin:14px 0 0;font-weight:600">${Math.abs(pa - 50) < 2 ? 'Muy igualados' : Math.abs(pa - 50) < 5 ? 'Bastante igualados' : 'Algo descompensados'} (${Math.round(pa)}% – ${Math.round(100 - pa)}%)</p><div class="meter"><i style="width:${pa}%"></i></div>
+        <div class="btns">${proposal.list.length > 1 ? '<button class="btn ghost" data-a="nextteams">Ver otra opción</button>' : ''}${isAdmin() ? '<button class="btn" data-a="useteams">Apuntar partido con estos equipos</button>' : ''}<button class="btn ghost" data-a="copyteams">Copiar para WhatsApp</button></div></div>`;
+    }
+    return h;
+  },
+  jugadores(){
+    const { rating } = levels(), F = formAll(), mine = myPlayer(), admin = isAdmin();
+    const accName = u => L.members.find(m => m.user_id === u)?.name;
+    let h = `<div class="card"><h2>Jugadores</h2>`;
+    if (admin) h += `<form data-form="addplayer" class="inline" style="margin-bottom:8px"><input type="text" name="name" placeholder="Nombre o mote" required maxlength="40" autocomplete="off"><button class="btn" style="flex:0;white-space:nowrap">Añadir jugador</button></form>`;
+    if (!mine && !admin) h += `<p class="hint">¿Estás en la lista? Pulsa «Soy yo» en tu nombre para vincularlo a tu cuenta.</p>`;
+    if (!L.players.length) h += '<p class="mut">Aún no hay nadie.</p>';
+    h += `<div class="list">${L.players.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => {
+      const used = L.matches.some(m => teamOf(m, p.id));
+      const link = p.user_id ? `<span class="badge">${p.user_id === me.id ? 'Tu cuenta' : 'Con cuenta' + (admin && accName(p.user_id) ? ': ' + esc(accName(p.user_id)) : '')}</span>` : '';
+      const actions = [];
+      if (!p.user_id && !mine) actions.push(`<button class="btn sm" data-a="claim" data-v="${p.id}">Soy yo</button>`);
+      if (admin){ actions.push(`<button class="btn ghost sm" data-a="renplayer" data-v="${p.id}">Editar</button>`); if (!used) actions.push(`<button class="btn danger sm" data-a="delplayer" data-v="${p.id}">Quitar</button>`); }
+      return `<div><span data-a="player" data-v="${p.id}" style="cursor:pointer"><b>${esc(p.name)}</b> ${F[p.id].e} <span class="mut">· nivel ${rating(p.id)}</span> ${link}</span><span class="btns">${actions.join('')}</span></div>`; }).join('')}</div></div>`;
+    return h;
+  },
+  temporadas(){
+    let h = `<div class="card"><h2>Palmarés</h2><div class="list">${L.seasons.slice().reverse().map(s => {
+      const ms = seasonMatches(s.id), st = standings(s.id), champ = ms.length && st[0]?.pts > 0 ? st[0] : null, cur = s.id === L.current_season_id;
+      return `<div><span><b>${esc(s.name)}</b> ${cur ? '<span class="badge admin">En juego</span>' : ''}<br><span class="mut">${ms.length} partidos${champ ? ` · ${cur ? 'Va primero' : '🏆 Campeón'}: ${esc(champ.name)} (${champ.pts} pts)` : ''}</span></span>
+        <span class="btns"><button class="btn ghost sm" data-a="seeseason" data-v="${s.id}">Ver</button>${isAdmin() ? `<button class="btn ghost sm" data-a="renseason" data-v="${s.id}">Renombrar</button>` : ''}</span></div>`; }).join('')}</div></div>`;
+    if (isAdmin()) h += `<div class="card"><h2>Empezar temporada nueva</h2><p class="hint">La clasificación arranca de cero. Las anteriores quedan guardadas en el palmarés y en el histórico.</p><button class="btn" data-a="newseason">Empezar temporada nueva</button></div>`;
+    return h;
+  },
+  ajustes(){
+    if (!isAdmin()) return '';
+    const link = `${location.origin}${location.pathname}#unirse-${L.join_code}`;
+    return `<div class="card"><h2>Invitar a la liga</h2><p class="hint">Pásales este enlace o el código. Tendrán que crearse una cuenta y entrarán como jugadores: pueden ver todo, pero no cambiar nada.</p>
+      <div class="code">${esc(L.join_code)}</div><div class="btns" style="margin-top:12px"><button class="btn" data-a="copy" data-v="${esc(link)}">Copiar enlace de invitación</button><button class="btn ghost" data-a="regencode">Cambiar código</button></div></div>
+      <div class="card"><h2>Miembros</h2><p class="hint">Los administradores pueden apuntar partidos y cambiar la liga.</p><div class="list">${L.members.map(m => {
+        const owner = m.user_id === L.owner_id;
+        return `<div><span><b>${esc(m.name)}</b> ${m.user_id === me.id ? '<span class="you">Tú</span>' : ''} <span class="badge ${m.role === 'admin' ? 'admin' : ''}">${owner ? 'Dueño' : m.role === 'admin' ? 'Administrador' : 'Jugador'}</span></span>
+          ${owner ? '' : `<span class="btns"><button class="btn ghost sm" data-a="role" data-v="${m.user_id}">${m.role === 'admin' ? 'Quitar admin' : 'Hacer admin'}</button><button class="btn danger sm" data-a="kick" data-v="${m.user_id}">Expulsar</button></span>`}</div>`; }).join('')}</div></div>
+      <div class="card"><h2>Puntos</h2><p class="hint">Si cambias algo, se recalcula toda la clasificación.</p><form data-form="config"><div class="kv">${Object.keys(CFG_LABELS).map(k => `<label for="c-${k}">${CFG_LABELS[k]}</label><input type="number" step="0.5" id="c-${k}" name="${k}" value="${L.config[k]}">`).join('')}</div><div class="btns" style="margin-top:14px"><button class="btn">Guardar puntos</button></div></form></div>
+      <div class="card"><h2>Liga</h2><div class="btns"><button class="btn ghost" data-a="renleague">Cambiar nombre</button>${L.owner_id === me.id ? '<button class="btn danger" data-a="delleague">Borrar liga</button>' : ''}</div></div>`;
+  },
+  cuenta(){
+    return `<div class="card"><h2>Mi cuenta</h2><form data-form="profile"><label class="field"><span>Nombre que ven los demás</span><input type="text" name="name" value="${esc(profile?.display_name)}" required maxlength="30"></label><p class="hint">${esc(me.email)}</p><div class="btns"><button class="btn">Guardar</button><button type="button" class="btn ghost" data-a="signout">Cerrar sesión</button></div></form></div>
+      <div class="card"><h2>Otras ligas</h2><h3>Unirme con un código</h3><form data-form="join" class="inline"><input type="text" name="code" placeholder="Código" required maxlength="10" style="text-transform:uppercase"><button class="btn" style="flex:0">Unirme</button></form>
+      <h3>Crear una liga nueva</h3><form data-form="newleague" class="inline"><input type="text" name="name" placeholder="Nombre de la liga" required maxlength="60"><button class="btn ghost" style="flex:0">Crear liga</button></form>
+      ${L.owner_id !== me.id ? '<h3>Salir de esta liga</h3><button class="btn danger" data-a="leave">Salir de ' + esc(L.name) + '</button>' : ''}</div>`;
+  }
+};
+const vTabla = VIEWS.clasificacion;
+const newDraft = (a = [], b = []) => ({ id: null, league_id: L.id, played_on: lastSunday(), season_id: L.current_season_id, team_a: a, team_b: b, stats: {}, mvp: null });
+
+// ---------- ficha y diálogos ----------
+function showPlayer(id){
+  const st = standings(), x = st.find(r => r.id === id); if (!x) return;
+  const all = standings('all').find(r => r.id === id), pos = st.indexOf(x) + 1, { rating } = levels();
+  const ms = allMatches().slice(-8).reverse();
+  modal(`<div class="pcard"><div><div class="nm">${esc(x.name)}</div><div class="mut">${x.form.e} ${x.form.t} · ${pos}º en ${esc(seasonName(seasonId()))}</div></div><div class="lv"><span class="led">${rating(id)}</span><small>nivel</small></div></div>
+    <div class="kv"><span>Puntos en ${esc(seasonName(seasonId()))}</span><b>${x.pts}</b><span>Partidos (total)</span><b>${all.pj}</b><span>Victorias / empates / derrotas</span><b>${all.v}/${all.e}/${all.d}</b><span>Goles</span><b>${all.g}</b><span>Asistencias</span><b>${all.a}</b><span>Paradas</span><b>${all.p}</b><span>Goles en tandas</span><b>${all.pen}</b><span>MVP</span><b>${all.mvp}</b><span>Media por partido</span><b>${all.avg.toFixed(1)}</b></div>
+    <h3>Últimos 5 domingos</h3><div class="dots">${x.form.last.map(v => `<i class="${v !== null ? 'y' : ''}" title="${v !== null ? 'Jugó' : 'No vino'}"></i>`).join('')}</div>
+    <h3>Últimos partidos</h3><div class="list">${ms.map(m => { const p = pts(m, id); return `<div><span>${fmtShort(m.played_on)}</span><b class="${p === null ? 'mut' : ''}">${p === null ? 'No vino' : p + ' pts'}</b></div>`; }).join('')}</div>
+    <div class="btns" style="margin-top:16px"><button class="btn" data-a="close">Cerrar</button></div>`);
+}
+function modal(html){ $('#modal').innerHTML = `<div class="modal" data-a="backdrop"><div class="card" role="dialog" aria-modal="true">${html}</div></div>`; }
+function closeModal(){ $('#modal').innerHTML = ''; }
+function ask(title, value, cb){
+  modal(`<h2>${title}</h2><form data-form="ask"><input type="text" name="v" value="${esc(value || '')}" required maxlength="60"><div class="btns" style="margin-top:12px"><button class="btn">Guardar</button><button type="button" class="btn ghost" data-a="close">Cancelar</button></div></form>`);
+  ask.cb = cb; const i = $('#modal input'); i.focus(); i.select();
+}
+function confirmBox(text, btn, cb){ modal(`<p style="font-size:17px;margin-top:0">${text}</p><div class="btns"><button class="btn danger" data-a="confirm">${btn}</button><button class="btn ghost" data-a="close">Cancelar</button></div>`); confirmBox.cb = cb; }
+async function copy(text, okText){ try { await navigator.clipboard.writeText(text); toast(okText); } catch (e){ modal(`<h2>Copia este texto</h2><textarea style="width:100%;height:120px">${esc(text)}</textarea><div class="btns" style="margin-top:12px"><button class="btn" data-a="close">Hecho</button></div>`); } }
+function go(v){ view = v; render(); const n = document.querySelector('nav.tabs'); if (n) window.scrollTo({ top: n.offsetTop, behavior: 'auto' }); }
+
+// =============================================================
+//  Acciones
+// =============================================================
+const A = {
+  authmode(v){ authMode = v; authMsg = null; renderAuth(); },
+  async google(){ authMsg = null; try { await api.signInGoogle(); } catch (e){ authMsg = { text: errMsg(e) }; renderAuth(); } },
+  tab: go,
+  player: showPlayer,
+  close: closeModal,
+  backdrop(v, e){ if (e.target.classList.contains('modal')) closeModal(); },
+  confirm(){ const cb = confirmBox.cb; closeModal(); cb && cb(); },
+  signout: () => api.signOut(),
+  chip(id){ const ia = draft.team_a.indexOf(id), ib = draft.team_b.indexOf(id);
+    if (ia >= 0){ draft.team_a.splice(ia, 1); draft.team_b.push(id); } else if (ib >= 0){ draft.team_b.splice(ib, 1); delete draft.stats[id]; if (draft.mvp === id) draft.mvp = null; } else draft.team_a.push(id); render(); },
+  stat(v){ const [id, k, d] = v.split('|'); const st = draft.stats[id] || (draft.stats[id] = {}); st[k] = Math.max(0, (st[k] || 0) + Number(d)); render(); },
+  mvp(id){ draft.mvp = draft.mvp === id ? null : id; render(); },
+  async savematch(){
+    if (!draft.team_a.length || !draft.team_b.length) return toast('Pon al menos un jugador en cada equipo');
+    const m = clone(draft); if (!await act(() => api.saveMatch(m), m.id ? 'Partido actualizado' : 'Partido guardado')) return;
+    seasonSel = m.season_id === L.current_season_id ? null : m.season_id; draft = null; go('partidos');
+  },
+  canceldraft(){ draft = null; render(); },
+  editmatch(id){ draft = clone(L.matches.find(m => m.id === id)); go('nuevo'); },
+  delmatch(id){ confirmBox('¿Borrar este partido? La clasificación se recalcula sin él.', 'Borrar partido', () => act(() => api.deleteMatch(id), 'Partido borrado')); },
+  pick(id){ picked.has(id) ? picked.delete(id) : picked.add(id); proposal = null; render(); },
+  maketeams(){ const ids = [...picked].filter(id => L.players.some(p => p.id === id)); if (ids.length < 2) return toast('Marca al menos a 2 jugadores'); proposal = { list: balance(ids, levels().lv), i: 0 }; render(); },
+  nextteams(){ proposal.i = (proposal.i + 1) % proposal.list.length; render(); },
+  useteams(){ const o = proposal.list[proposal.i]; draft = newDraft(o.A.slice(), o.B.slice()); proposal = null; go('nuevo'); },
+  copyteams(){ const o = proposal.list[proposal.i]; copy(`⚽ ${L.name} · ${nextSunday()}\n\n🟠 Naranja: ${o.A.map(pname).join(', ')}\n🔵 Azul: ${o.B.map(pname).join(', ')}`, 'Equipos copiados'); },
+  claim(id){ confirmBox(`¿Vincular a <b>${esc(pname(id))}</b> con tu cuenta? Así te verás marcado en la clasificación.`, 'Sí, soy yo', () => act(() => api.claimPlayer(id), 'Vinculado a tu cuenta')); },
+  renplayer(id){ ask('Nombre del jugador', pname(id), v => act(() => api.updatePlayer(id, { name: v }), 'Nombre cambiado')); },
+  delplayer(id){ confirmBox(`¿Quitar a ${esc(pname(id))} de la liga?`, 'Quitar', () => act(() => api.deletePlayer(id), 'Jugador quitado')); },
+  seeseason(id){ seasonSel = id === L.current_season_id ? null : id; go('clasificacion'); },
+  renseason(id){ ask('Nombre de la temporada', L.seasons.find(s => s.id === id).name, v => act(() => api.updateSeason(id, { name: v }), 'Temporada renombrada')); },
+  newseason(){ ask('Nombre de la temporada nueva', 'Temporada ' + (L.seasons.length + 1), v => act(async () => { const s = await api.addSeason(L.id, v); await api.updateLeague(L.id, { current_season_id: s.id }); seasonSel = null; }, 'Arranca ' + v)); },
+  copy(v){ copy(v, 'Enlace copiado'); },
+  regencode(){ confirmBox('¿Cambiar el código? El enlace anterior dejará de funcionar para gente nueva.', 'Cambiar código', () => act(() => api.regenCode(L.id), 'Código nuevo listo')); },
+  role(u){ const m = L.members.find(x => x.user_id === u); act(() => api.setRole(L.id, u, m.role === 'admin' ? 'player' : 'admin'), 'Permisos cambiados'); },
+  kick(u){ const m = L.members.find(x => x.user_id === u); confirmBox(`¿Expulsar a ${esc(m.name)} de la liga? Podrá volver solo si le pasas el código.`, 'Expulsar', () => act(() => api.removeMember(L.id, u), 'Expulsado')); },
+  renleague(){ ask('Nombre de la liga', L.name, v => act(async () => { await api.updateLeague(L.id, { name: v }); myLeagues = await api.myLeagues(me.id); }, 'Nombre cambiado')); },
+  delleague(){ confirmBox(`¿Borrar la liga «${esc(L.name)}» con todos sus partidos? No se puede deshacer.`, 'Borrar liga', async () => { try { await api.deleteLeague(L.id); L = null; ls.set('pch_league', ''); toast('Liga borrada'); await enter(); } catch (e){ toast(errMsg(e)); } }); },
+  leave(){ confirmBox(`¿Salir de «${esc(L.name)}»?`, 'Salir', async () => { try { await api.removeMember(L.id, me.id); L = null; ls.set('pch_league', ''); await enter(); } catch (e){ toast(errMsg(e)); } }); }
+};
+const FORMS = {
+  async login(f){ authMsg = null; try { await api.signIn(f.email.value.trim(), f.pw.value); } catch (e){ authMsg = { text: errMsg(e) }; renderAuth(); } },
+  async signup(f){ authMsg = null; try { const r = await api.signUp(f.email.value.trim(), f.pw.value, f.name.value.trim()); if (!r.needsConfirm && me){ setTimeout(async () => { try { profile = await api.profile(me.id); render(); } catch (e){} }, 1500); } if (r.needsConfirm){ authMode = 'login'; authMsg = { ok: true, text: 'Cuenta creada. Te hemos enviado un email: pulsa el enlace para confirmarla y luego entra.' }; renderAuth(); } } catch (e){ authMsg = { text: errMsg(e) }; renderAuth(); } },
+  async reset(f){ try { await api.resetPassword(f.email.value.trim()); authMode = 'login'; authMsg = { ok: true, text: 'Si hay una cuenta con ese email, te llegará un enlace para cambiar la contraseña.' }; } catch (e){ authMsg = { text: errMsg(e) }; } renderAuth(); },
+  async newpass(f){ try { await api.updatePassword(f.pw.value); recovery = false; toast('Contraseña cambiada'); await enter(); } catch (e){ authMsg = { text: errMsg(e) }; renderAuth(); } },
+  async join(f){ try { const id = await api.joinLeague(f.code.value); myLeagues = await api.myLeagues(me.id); seasonSel = null; view = 'clasificacion'; await loadLeague(id); toast('Ya estás dentro'); } catch (e){ toast(errMsg(e)); } },
+  async newleague(f){ try { const id = await api.createLeague(f.name.value.trim()); myLeagues = await api.myLeagues(me.id); seasonSel = null; view = 'jugadores'; await loadLeague(id); toast('Liga creada. Ahora añade a los jugadores.'); } catch (e){ toast(errMsg(e)); } },
+  addplayer(f){ const v = f.name.value.trim(); if (L.players.some(p => p.name.toLowerCase() === v.toLowerCase())) return toast(v + ' ya está en la liga');
+    act(() => api.addPlayer(L.id, v), 'Añadido: ' + v).then(() => $('[data-form=addplayer] input')?.focus()); },
+  config(f){ const c = {}; Object.keys(CFG_LABELS).forEach(k => { const n = parseFloat(f[k].value); c[k] = isNaN(n) ? 0 : n; }); act(() => api.updateLeague(L.id, { config: c }), 'Puntos guardados'); },
+  async profile(f){ try { await api.updateProfile(me.id, f.name.value.trim()); profile = await api.profile(me.id); if (L) await loadLeague(L.id); toast('Guardado'); } catch (e){ toast(errMsg(e)); } },
+  ask(f){ const v = f.v.value.trim(); const cb = ask.cb; closeModal(); if (v && cb) cb(v); }
+};
+const CHANGES = {
+  async league(v, el){ if (v === '__new'){ el.value = L.id; return go('cuenta'); } seasonSel = null; draft = null; picked = null; proposal = null; await loadLeague(v); },
+  season(v){ seasonSel = v === L.current_season_id ? null : v; render(); },
+  'd-date'(v){ draft.played_on = v; },
+  'd-season'(v){ draft.season_id = v; }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const fn = A[el.dataset.a]; if (fn){ if (el.tagName === 'BUTTON') e.preventDefault(); fn(el.dataset.v, e); }
+});
+document.addEventListener('submit', async e => {
+  const f = e.target, fn = FORMS[f.dataset.form]; if (!fn) return; e.preventDefault();
+  const b = f.querySelector('button:not([type=button])'); if (b) b.disabled = true;
+  try { await fn(f); } finally { if (b && b.isConnected) b.disabled = false; }
+});
+document.addEventListener('change', e => { const fn = CHANGES[e.target.dataset.ch]; if (fn) fn(e.target.value, e.target); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+boot();
+
+</script>
+</body>
+</html>
